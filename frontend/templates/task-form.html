@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+
+<body>
+
+<header th:replace="~{fragments :: navbar}"></header>
+<div th:replace="~{fragments :: flash}"></div>
+
+<main class="shell shell-narrow">
+
+    <a class="back-link" th:href="@{/}">
+        <i class="bi bi-arrow-left"></i> Back to dashboard
+    </a>
+
+    <section class="panel form-panel">
+        <div class="form-head">
+            <span class="form-icon">
+                <i class="bi" th:classappend="${isEdit} ? 'bi-pencil-square' : 'bi-plus-lg'"></i>
+            </span>
+            <div>
+                <h1 th:text="${isEdit} ? 'Edit task' : 'Add a new task'">Add a new task</h1>
+                <p th:text="${isEdit}
+                    ? 'Update the details below and save your changes.'
+                    : 'Fill in the details below to add a task to your list.'">
+                    Fill in the details below.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="${formAction}" th:object="${task}" method="post" novalidate>
+
+            <div class="field">
+                <label for="title">Title <span class="req">*</span></label>
+                <input type="text" id="title" th:field="*{title}" maxlength="100"
+                       placeholder="e.g. Prepare project demo" autocomplete="off"
+                       th:classappend="${#fields.hasErrors('title')} ? 'is-invalid'">
+                <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Error</p>
+            </div>
+
+            <div class="field">
+                <label for="description">Description</label>
+                <textarea id="description" th:field="*{description}" rows="4" maxlength="255"
+                          placeholder="Add a short note about this task (optional)"
+                          th:classappend="${#fields.hasErrors('description')} ? 'is-invalid'"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">Error</p>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="dueDate">Due date</label>
+                    <input type="date" id="dueDate" th:field="*{dueDate}"
+                           th:classappend="${#fields.hasErrors('dueDate')} ? 'is-invalid'">
+                    <p class="field-error" th:if="${#fields.hasErrors('dueDate')}" th:errors="*{dueDate}">Error</p>
+                </div>
+
+                <div class="field">
+                    <label for="status">Status</label>
+                    <select id="status" th:field="*{status}"
+                            th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">Pending</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">Error</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a class="btn btn-ghost" th:href="@{/}">Cancel</a>
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-check-lg"></i>
+                    <span th:text="${isEdit} ? 'Save changes' : 'Create task'">Save</span>
+                </button>
+            </div>
+        </form>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+
+</body>
+</html>

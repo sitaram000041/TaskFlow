@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' · TaskFlow'">TaskFlow</title>
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header th:fragment="navbar" class="site-header">
+    <div class="shell header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark"><i class="bi bi-check2"></i></span>
+            <span class="brand-text">Task<span>Flow</span></span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            <a class="nav-link" th:href="@{/}">Dashboard</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="flash" th:if="${toast}" class="toast-banner" role="status" data-autohide>
+    <i class="bi bi-check-circle-fill"></i>
+    <span th:text="${toast}">Saved</span>
+    <button type="button" class="toast-close" onclick="this.parentElement.remove()"
+            aria-label="Dismiss notification">&times;</button>
+</div>
+
+<footer th:fragment="footer" class="site-footer">
+    <div class="shell footer-inner">
+        <span>TaskFlow — Task Management Application</span>
+        <span>Built with Java 17 · Spring Boot · Thymeleaf</span>
+    </div>
+</footer>
+
+<script th:fragment="scripts" th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

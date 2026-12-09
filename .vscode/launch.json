@@ -1,0 +1,22 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Run Task Manager (H2)",
+      "request": "launch",
+      "mainClass": "com.sitaram.taskmanager.TaskManagerApplication",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "type": "java",
+      "name": "Run Task Manager (MySQL)",
+      "request": "launch",
+      "mainClass": "com.sitaram.taskmanager.TaskManagerApplication",
+      "cwd": "${workspaceFolder}",
+      "args": "--spring.profiles.active=mysql",
+      "console": "integratedTerminal"
+    }
+  ]
+}

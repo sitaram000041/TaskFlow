@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments :: head(${pageTitle})}"></head>
+
+<body>
+
+<header th:replace="~{fragments :: navbar}"></header>
+<div th:replace="~{fragments :: flash}"></div>
+
+<main class="shell">
+
+    <!-- Page heading -->
+    <section class="page-head">
+        <div>
+            <p class="eyebrow" th:text="${todayLabel}">Today</p>
+            <h1>Task dashboard</h1>
+            <p class="subtitle">Stay on top of your work — add, track and finish tasks in one place.</p>
+        </div>
+        <a class="btn btn-primary page-cta" th:href="@{/tasks/new}">
+            <i class="bi bi-plus-lg"></i> Add task
+        </a>
+    </section>
+
+    <!-- Quick statistics -->
+    <section class="stats-grid" aria-label="Task statistics">
+        <article class="stat-card">
+            <span class="stat-icon indigo"><i class="bi bi-stack"></i></span>
+            <div>
+                <span class="stat-label">Total tasks</span>
+                <strong class="stat-value" th:text="${stats.total}">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon amber"><i class="bi bi-hourglass-split"></i></span>
+            <div>
+                <span class="stat-label">Pending</span>
+                <strong class="stat-value" th:text="${stats.pending}">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon green"><i class="bi bi-check2-circle"></i></span>
+            <div>
+                <span class="stat-label">Completed</span>
+                <strong class="stat-value" th:text="${stats.completed}">0</strong>
+            </div>
+        </article>
+
+        <article class="stat-card">
+            <span class="stat-icon red"><i class="bi bi-exclamation-triangle"></i></span>
+            <div>
+                <span class="stat-label">Overdue</span>
+                <strong class="stat-value" th:text="${stats.overdue}">0</strong>
+            </div>
+        </article>
+    </section>
+
+    <!-- Task list -->
+    <section class="panel">
+
+        <form class="toolbar" method="get" th:action="@{/}" role="search">
+            <input type="hidden" name="status" th:if="${selectedStatus != null}" th:value="${selectedStatus}">
+
+            <div class="search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="q" th:value="${q}" placeholder="Search by title or description..."
+                       aria-label="Search tasks">
+            </div>
+
+            <div class="filter-pills" aria-label="Filter tasks">
+                <a class="pill" th:classappend="${activeFilter == 'all'} ? 'active'"
+                   th:href="@{/(q=${q})}">All</a>
+                <a class="pill" th:classappend="${activeFilter == 'pending'} ? 'active'"
+                   th:href="@{/(status='PENDING', q=${q})}">Pending</a>
+                <a class="pill" th:classappend="${activeFilter == 'completed'} ? 'active'"
+                   th:href="@{/(status='COMPLETED', q=${q})}">Completed</a>
+            </div>
+
+            <button class="btn btn-ghost btn-sm" type="submit">Search</button>
+        </form>
+
+        <div class="panel-head">
+            <h2>Tasks <span class="count" th:text="${tasks.size()}">0</span></h2>
+            <a class="link-muted" th:if="${hasFilters}" th:href="@{/}">
+                <i class="bi bi-x-circle"></i> Clear filters
+            </a>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty" th:if="${#lists.isEmpty(tasks)}">
+            <div class="empty-icon"><i class="bi bi-clipboard-check"></i></div>
+            <h3 th:text="${hasFilters} ? 'No matching tasks' : 'No tasks yet'">No tasks yet</h3>
+            <p th:text="${hasFilters}
+                ? 'Try a different search term or clear the filters to see all tasks.'
+                : 'Create your first task and it will appear right here.'">Create your first task.</p>
+            <a class="btn btn-primary" th:if="${!hasFilters}" th:href="@{/tasks/new}">
+                <i class="bi bi-plus-lg"></i> Create a task
+            </a>
+            <a class="btn btn-ghost" th:if="${hasFilters}" th:href="@{/}">Show all tasks</a>
+        </div>
+
+        <!-- Task rows -->
+        <div class="task-list" th:unless="${#lists.isEmpty(tasks)}">
+            <article class="task" th:each="task : ${tasks}"
+                     th:classappend="${task.status.name() == 'COMPLETED'} ? 'is-done'">
+
+                <form class="toggle-form" th:action="@{/tasks/{id}/toggle(id=${task.id})}" method="post">
+                    <button type="submit" class="toggle"
+                            th:classappend="${task.status.name() == 'COMPLETED'} ? 'checked'"
+                            th:title="${task.status.name() == 'COMPLETED'} ? 'Mark as pending' : 'Mark as completed'"
+                            th:aria-label="${task.status.name() == 'COMPLETED'} ? 'Mark as pending' : 'Mark as completed'">
+                        <i class="bi bi-check-lg"></i>
+                    </button>
+                </form>
+
+                <div class="task-body">
+                    <div class="task-title-row">
+                        <h3 th:text="${task.title}">Task title</h3>
+                        <span class="badge"
+                              th:classappend="${task.status.name() == 'COMPLETED'} ? 'badge-green' : 'badge-amber'"
+                              th:text="${task.status.label}">Pending</span>
+                        <span class="badge badge-red" th:if="${task.overdue}">Overdue</span>
+                    </div>
+
+                    <p class="task-desc" th:if="${!#strings.isEmpty(task.description)}"
+                       th:text="${task.description}">Description</p>
+
+                    <div class="task-meta">
+                        <span th:classappend="${task.overdue} ? 'is-overdue'">
+                            <i class="bi bi-calendar3"></i>
+                            <span th:text="${task.dueLabel}">Due date</span>
+                        </span>
+                        <span th:if="${!#strings.isEmpty(task.createdLabel)}">
+                            <i class="bi bi-clock"></i>
+                            <span th:text="${task.createdLabel}">Added</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="task-actions">
+                    <a class="icon-btn" th:href="@{/tasks/{id}/edit(id=${task.id})}" title="Edit task">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post"
+                          onsubmit="return confirm('Delete this task? This cannot be undone.');">
+                        <button type="submit" class="icon-btn danger" title="Delete task">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments :: footer}"></footer>
+<script th:replace="~{fragments :: scripts}"></script>
+
+</body>
+</html>
